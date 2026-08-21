@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Aplikasi TU Sekolah</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
+        .wadah { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #0056b3; }
+        .menu { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center;}
+        .menu button { padding: 10px 20px; cursor: pointer; background: #0056b3; color: white; border: none; border-radius: 5px; font-weight: bold; }
+        .menu button:hover { background: #004494; }
+        .grup-isian { margin-bottom: 15px; }
+        .grup-isian label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .grup-isian input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        .tombol-simpan { background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        table, th, td { border: 1px solid #ddd; }
+        th, td { padding: 10px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <div class="wadah">
+        <h1>Monitoring Surat TU Sekolah</h1>
+        
+        <div class="menu">
+            <button onclick="bukaHalaman('beranda')">Beranda</button>
+            <button onclick="bukaHalaman('surat-masuk')">Surat Masuk</button>
+        </div>
+
+        <div id="beranda" style="display: block;">
+            <h2>Selamat Datang!</h2>
+            <p>Silakan klik menu <b>Surat Masuk</b> di atas untuk mulai mencatat data surat.</p>
+        </div>
+
+        <div id="surat-masuk" style="display: none;">
+            <h2>Catat Surat Masuk</h2>
+            
+            <div class="grup-isian">
+                <label>Nomor Surat</label>
+                <input type="text" id="inputNomor" placeholder="Contoh: 123/TU/2026">
+            </div>
+            <div class="grup-isian">
+                <label>Pengirim Surat</label>
+                <input type="text" id="inputPengirim" placeholder="Contoh: Dinas Pendidikan Provinsi">
+            </div>
+            <div class="grup-isian">
+                <label>Perihal / Isi Ringkas</label>
+                <input type="text" id="inputPerihal" placeholder="Contoh: Undangan Rapat Koordinasi">
+            </div>
+            <button class="tombol-simpan" onclick="simpanSurat()">Simpan Surat</button>
+
+            <h3 style="margin-top: 30px;">Daftar Surat Masuk</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No. Surat</th>
+                        <th>Pengirim</th>
+                        <th>Perihal</th>
+                    </tr>
+                </thead>
+                <tbody id="tabel-surat">
+                    <!-- Tabel akan diisi secara otomatis oleh mesin penyedot data -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // --- MESIN 1: GANTI HALAMAN ---
+        function bukaHalaman(idHalaman) {
+            document.getElementById('beranda').style.display = 'none';
+            document.getElementById('surat-masuk').style.display = 'none';
+            document.getElementById(idHalaman).style.display = 'block';
+        }
+
+        // --- MESIN 2: MEMASUKKAN DATA KE GUDANG ---
+        function simpanSurat() {
+            let nomor = document.getElementById("inputNomor").value;
+            let pengirim = document.getElementById("inputPengirim").value;
+            let perihal = document.getElementById("inputPerihal").value;
+
+            if (nomor === "" || pengirim === "" || perihal === "") {
+                alert("Gagal! Semua kotak isian harus diisi.");
+                return; 
+            }
+
+            // 1. Cek isi gudang (Local Storage), kalau kosong buat lemari baru (array [])
+            let daftarSurat = JSON.parse(localStorage.getItem("gudangSuratMasuk")) || [];
+            
+            // 2. Masukkan data baru ke dalam kardus
+            let dataBaru = {
+                nomorSurat: nomor,
+                pengirimSurat: pengirim,
+                perihalSurat: perihal
+            };
+
+            // 3. Masukkan kardus ke dalam lemari
+            daftarSurat.push(dataBaru);
+
+            // 4. Kunci lemari dan simpan kembali ke Local Storage
+            localStorage.setItem("gudangSuratMasuk", JSON.stringify(daftarSurat));
+
+            // Bersihkan kotak isian
+            document.getElementById("inputNomor").value = "";
+            document.getElementById("inputPengirim").value = "";
+            document.getElementById("inputPerihal").value = "";
+
+            // Panggil mesin penampil data
+            tampilkanSurat();
+            alert("Mantap! Data berhasil disimpan permanen.");
+        }
+
+        // --- MESIN 3: MENAMPILKAN DATA DARI GUDANG KE TABEL ---
+        function tampilkanSurat() {
+            let tabel = document.getElementById("tabel-surat");
+            tabel.innerHTML = ""; // Bersihkan tabel sebelum menyusun data baru
+
+            // Ambil data dari lemari
+            let daftarSurat = JSON.parse(localStorage.getItem("gudangSuratMasuk")) || [];
+
+            // Susun satu per satu ke dalam tabel
+            for (let i = 0; i < daftarSurat.length; i++) {
+                let barisBaru = tabel.insertRow();
+                barisBaru.insertCell(0).innerHTML = daftarSurat[i].nomorSurat;
+                barisBaru.insertCell(1).innerHTML = daftarSurat[i].pengirimSurat;
+                barisBaru.insertCell(2).innerHTML = daftarSurat[i].perihalSurat;
+            }
+        }
+
+        // --- MESIN 4: OTOMATIS BERJALAN SAAT APLIKASI DIBUKA ---
+        // Menampilkan data di tabel seketika saat browser pertama kali dibuka atau di-refresh
+        window.onload = function() {
+            tampilkanSurat();
+        };
+    </script>
+</body>
+</html>
